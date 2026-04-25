@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Кредитные ставки DeFi</title>
+  <style>
+    :root {
+      --bg: #060912;
+      --bg-soft: #0d1325;
+      --card: rgba(21, 31, 55, 0.7);
+      --text: #f5f7ff;
+      --muted: #9ca8c7;
+      --accent: #6ee7ff;
+      --violet: #a78bfa;
+      --line: rgba(167, 139, 250, 0.22);
+      --ok: #34d399;
+      --mid: #fbbf24;
+      --hot: #f87171;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% -10%, #2e1065 0%, transparent 35%),
+        radial-gradient(circle at 90% 10%, #0c4a6e 0%, transparent 28%),
+        linear-gradient(165deg, #04060d 0%, #0b1223 45%, #070b16 100%);
+      min-height: 100vh;
+      padding: 22px 14px 48px;
+    }
+
+    .shell {
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      border: 1px solid var(--line);
+      background: linear-gradient(145deg, rgba(52, 65, 99, 0.28), rgba(15, 23, 42, 0.72));
+      backdrop-filter: blur(10px);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 14px 42px rgba(2, 8, 23, 0.42), inset 0 0 0 1px rgba(110, 231, 255, 0.08);
+      margin-bottom: 14px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: rgba(110, 231, 255, 0.1);
+      border: 1px solid rgba(110, 231, 255, 0.35);
+      padding: 6px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.45rem, 3.1vw, 2.45rem);
+      line-height: 1.12;
+      text-wrap: balance;
+    }
+
+    .sub {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .controls {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    .search, .select {
+      width: 100%;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.75);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 12px;
+      outline: none;
+    }
+
+    .search:focus, .select:focus {
+      border-color: rgba(110, 231, 255, 0.7);
+      box-shadow: 0 0 0 2px rgba(110, 231, 255, 0.2);
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 8px;
+      background: rgba(8, 13, 24, 0.72);
+      box-shadow: 0 10px 36px rgba(2, 6, 23, 0.5);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 16px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      text-align: left;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #dcf3ff;
+      background: linear-gradient(90deg, rgba(76, 29, 149, 0.94), rgba(15, 118, 110, 0.9));
+      padding: 13px 14px;
+      border-bottom: 1px solid rgba(110, 231, 255, 0.34);
+    }
+
+    tbody td {
+      padding: 13px 14px;
+      border-bottom: 1px solid rgba(71, 85, 105, 0.35);
+      font-size: 14px;
+    }
+
+    tbody tr:nth-child(odd) { background: rgba(15, 23, 42, 0.54); }
+    tbody tr:nth-child(even) { background: rgba(30, 41, 59, 0.46); }
+    tbody tr:hover { background: rgba(56, 189, 248, 0.08); }
+
+    .platform {
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .platform.aave { color: #60a5fa; }
+    .platform.fluid { color: #22d3ee; }
+    .platform.compound { color: #34d399; }
+
+    .apr {
+      font-weight: 700;
+      white-space: nowrap;
+      border-radius: 999px;
+      padding: 4px 10px;
+      display: inline-block;
+      border: 1px solid transparent;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .apr.low { color: #9cf1d0; background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.5); }
+    .apr.mid { color: #fddd95; background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.5); }
+    .apr.high { color: #fbb1b1; background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.5); }
+
+    .chip {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: #c7d2fe;
+      background: rgba(99, 102, 241, 0.16);
+      border: 1px solid rgba(129, 140, 248, 0.4);
+      white-space: nowrap;
+    }
+
+    .cards {
+      display: none;
+      gap: 10px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: linear-gradient(155deg, rgba(30, 41, 59, 0.72), rgba(15, 23, 42, 0.94));
+      padding: 12px;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .stable {
+      font-size: 13px;
+      color: #dbeafe;
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+
+    .meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 24px 12px;
+      font-size: 14px;
+      display: none;
+    }
+
+    @media (max-width: 820px) {
+      body { padding: 12px 10px 28px; }
+      .hero, .panel { border-radius: 16px; }
+      .controls { grid-template-columns: 1fr; }
+      .table-wrap { display: none; }
+      .cards { display: grid; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div class="eyebrow">Кредитные ставки DeFi</div>
+      <h1>Stablecoin Borrow APR</h1>
+      <div class="controls">
+        <input id="search" class="search" placeholder="Поиск по платформе, стейблкоину, блокчейну..." />
+        <select id="sort" class="select" aria-label="Сортировка APR">
+          <option value="asc">APR: от меньшего к большему</option>
+          <option value="desc">APR: от большего к меньшему</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Платформа</th>
+              <th>Стейблкоин</th>
+              <th>Ставка займа (APR)</th>
+              <th>Блокчейн</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+      <div id="cards" class="cards"></div>
+      <div id="empty" class="empty">По вашему запросу ничего не найдено.</div>
+    </section>
+  </main>
+
+  <script>
+    const rows = [
+      ["Fluid", "USDC (ETH collateral)", "-0.11% (5.86 - 5.97)", "Arbitrum"],
+      ["Fluid", "USDT (ETH collateral)", "0.22% (6.19 - 5.97)", "Arbitrum"],
+      ["Aave", "USDT", "1.79%", "Celo"],
+      ["Aave", "FRAX", "2.19%", "Arbitrum"],
+      ["Aave", "LUSD", "2.20%", "Ethereum"],
+      ["Aave", "FRAX", "2.46%", "Ethereum"],
+      ["Aave", "crvUSD", "2.54%", "Ethereum"],
+      ["Fluid", "USDC (ETH collateral)", "2.57% (5.58 - 3.01)", "Ethereum"],
+      ["Fluid", "USDC (wstETH collateral)", "2.86% (5.58 - 2.72)", "Ethereum"],
+      ["Aave", "GHO", "3.05%", "Ethereum"],
+      ["Aave", "USDT0", "3.16%", "Mantle"],
+      ["Aave", "GHO", "3.16%", "Gnosis"],
+      ["Aave", "USDC", "3.17%", "Celo"],
+      ["Fluid", "USDC (wstETH collateral)", "3.22% (5.86 - 2.64)", "Arbitrum"],
+      ["Compound", "USDC", "3.28%", "Ethereum"],
+      ["Compound", "USDC", "3.36%", "Arbitrum"],
+      ["Compound", "USDT", "3.36%", "Optimism"],
+      ["Compound", "USDT0", "3.39%", "Polygon"],
+      ["Aave", "GHO", "3.41%", "Base"],
+      ["Aave", "USDC.e", "3.42%", "Gnosis"],
+      ["Aave", "USDC", "3.46%", "BNB Chain"],
+      ["Compound", "USDC.e", "3.65%", "Polygon"],
+      ["Compound", "USDT", "3.71%", "Ethereum"],
+      ["Aave", "xDAI", "3.80%", "Gnosis"],
+      ["Aave", "USDT", "3.97%", "OP"],
+      ["Aave", "USDtb", "3.98%", "Ethereum"],
+      ["Aave", "USDT", "4.04%", "BNB Chain"],
+      ["Aave", "DAI", "4.05%", "OP"],
+      ["Aave", "sUSD", "4.34%", "OP"],
+      ["Aave", "GHO", "4.41%", "Base"],
+      ["Aave", "GHO", "4.47%", "Arbitrum"],
+      ["Aave", "USDC", "4.49%", "Base"],
+      ["Aave", "GHO", "4.57%", "Avalanche"],
+      ["Aave", "GHO", "4.66%", "Mantle"],
+      ["Aave", "GHO", "4.66%", "Plasma"],
+      ["Aave", "LUSD", "4.93%", "OP"],
+      ["Aave", "RLUSD", "4.96%", "Ethereum"],
+      ["Aave", "USDT0", "4.96%", "Plasma"],
+      ["Aave", "PYUSD", "4.97%", "Ethereum"]
+    ];
+
+    const parseApr = (value) => {
+      const cleaned = String(value).trim();
+      const percentIndex = cleaned.indexOf("%");
+      if (percentIndex === -1) return Number.POSITIVE_INFINITY;
+      return Number(cleaned.slice(0, percentIndex));
+    };
+
+    const aprClass = (aprNum) => {
+      if (aprNum < 2) return "low";
+      if (aprNum < 4) return "mid";
+      return "high";
+    };
+
+    const byText = (row) => row.join(" ").toLowerCase();
+    const tbody = document.getElementById("table-body");
+    const cards = document.getElementById("cards");
+    const empty = document.getElementById("empty");
+    const search = document.getElementById("search");
+    const sort = document.getElementById("sort");
+
+    function render() {
+      const q = search.value.trim().toLowerCase();
+      const order = sort.value;
+
+      const data = rows
+        .filter((r) => byText(r).includes(q))
+        .map((r) => ({ r, apr: parseApr(r[2]) }))
+        .sort((a, b) => order === "asc" ? a.apr - b.apr : b.apr - a.apr);
+
+      tbody.innerHTML = "";
+      cards.innerHTML = "";
+      empty.style.display = data.length ? "none" : "block";
+
+      for (const item of data) {
+        const [platform, stablecoin, aprText, blockchain] = item.r;
+        const platformClass = platform.toLowerCase();
+        const cls = aprClass(item.apr);
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><span class="platform ${platformClass}">${platform}</span></td>
+          <td>${stablecoin}</td>
+          <td><span class="apr ${cls}">${aprText}</span></td>
+          <td><span class="chip">${blockchain}</span></td>
+        `;
+        tbody.appendChild(tr);
+
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-head">
+            <span class="platform ${platformClass}">${platform}</span>
+            <span class="apr ${cls}">${aprText}</span>
+          </div>
+          <div class="stable">${stablecoin}</div>
+          <div class="meta"><span class="chip">${blockchain}</span></div>
+        `;
+        cards.appendChild(card);
+      }
+    }
+
+    search.addEventListener("input", render);
+    sort.addEventListener("change", render);
+    render();
+  </script>
+</body>
+</html>
